@@ -5,11 +5,17 @@ import { MIDNIGHT_CONFIG } from '../config/midnight';
 
 interface WalletConnectProps {
   wallet: WalletState;
-  onConnect: (forceTest?: boolean) => void;
+  onConnectLace: () => void;
+  onConnectDemo: () => void;
   onDisconnect: () => void;
 }
 
-export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect, onDisconnect }) => {
+export const WalletConnect: React.FC<WalletConnectProps> = ({
+  wallet,
+  onConnectLace,
+  onConnectDemo,
+  onDisconnect,
+}) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -40,7 +46,7 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
             </div>
             <div>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>Midnight Wallet</h3>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Lace / DApp Connector</p>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Lace DApp Connector v4</p>
             </div>
           </div>
 
@@ -139,7 +145,7 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              Connect your <strong>Midnight Lace Wallet</strong> to sign zero-knowledge transactions, or use the instant <strong>Preprod Test Wallet</strong>.
+              Connect your <strong>Midnight Lace Wallet</strong> to authenticate your session and submit proofs to Midnight Preprod.
             </p>
 
             {wallet.error && (
@@ -149,10 +155,11 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
                 gap: '10px',
                 padding: '12px',
                 borderRadius: 'var(--radius-md)',
-                background: 'rgba(245, 158, 11, 0.1)',
-                border: '1px solid rgba(245, 158, 11, 0.3)',
-                color: '#fcd34d',
-                fontSize: '0.82rem'
+                background: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                color: '#fca5a5',
+                fontSize: '0.82rem',
+                lineHeight: 1.4
               }}>
                 <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
                 <div>{wallet.error}</div>
@@ -175,7 +182,7 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
         ) : (
           <>
             <button
-              onClick={() => onConnect(false)}
+              onClick={onConnectLace}
               disabled={wallet.isConnecting}
               className="btn-primary"
               style={{ width: '100%', justifyContent: 'center' }}
@@ -183,7 +190,7 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
               {wallet.isConnecting ? (
                 <>
                   <div className="spinner" />
-                  <span>Connecting to Lace...</span>
+                  <span>Requesting Lace Popup...</span>
                 </>
               ) : (
                 <>
@@ -194,12 +201,12 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
             </button>
 
             <button
-              onClick={() => onConnect(true)}
+              onClick={onConnectDemo}
               className="btn-secondary"
               style={{ width: '100%', justifyContent: 'center', fontSize: '0.82rem' }}
             >
               <Sparkles size={14} color="#34d399" />
-              <span>Use Preprod Test Wallet (Instant)</span>
+              <span>Use Demo Preprod Wallet (Offline Testing)</span>
             </button>
           </>
         )}

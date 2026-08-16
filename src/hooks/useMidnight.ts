@@ -1,6 +1,6 @@
 // ============================================================================
 // CarbonProof — Midnight React Hook (useMidnight)
-// Encapsulates Wallet Connection, ZK Proof Generation & Preprod Transaction Submission
+// Genuine DApp Connector Integration with Lace Wallet
 // ============================================================================
 
 import { useState, useCallback } from 'react';
@@ -30,9 +30,8 @@ export function useMidnight() {
   const [provingError, setProvingError] = useState<string | null>(null);
   const [verifiedCount, setVerifiedCount] = useState<number>(3);
   const [history, setHistory] = useState<VerificationReceipt[]>([]);
-  const [isLaceDetected, setIsLaceDetected] = useState<boolean>(false);
 
-  // Format full address into shortened 0x1234...5678 format
+  // Format full address into shortened format
   const formatAddress = (addr: string): string => {
     if (!addr || addr.length < 12) return addr || '';
     return `${addr.slice(0, 8)}...${addr.slice(-6)}`;
@@ -44,9 +43,17 @@ export function useMidnight() {
       return null;
     }
 
-    if (window.midnight.mnLace) return window.midnight.mnLace;
-    if (window.midnight.lace) return window.midnight.lace;
+    // Check mnLace (standard Midnight Lace key)
+    if (window.midnight.mnLace && typeof window.midnight.mnLace.connect === 'function') {
+      return window.midnight.mnLace;
+    }
 
+    // Check lace key
+    if (window.midnight.lace && typeof window.midnight.lace.connect === 'function') {
+      return window.midnight.lace;
+    }
+
+    // Check UUID-keyed DApp connector providers
     const wallets = Object.values(window.midnight).filter(
       (w): w is MidnightInitialAPI => typeof w === 'object' && w !== null && typeof (w as any).connect === 'function'
     );
@@ -54,62 +61,46 @@ export function useMidnight() {
     return wallets.length > 0 ? wallets[0] : null;
   };
 
-  // Connect via Native Lace Extension or fallback
-  const connectWallet = useCallback(async (forceTestWallet: boolean = false) => {
+  // Connect to Lace Wallet (Genuine DApp Connector API call)
+  const connectLaceWallet = useCallback(async () => {
     setWallet((prev) => ({ ...prev, isConnecting: true, error: null }));
 
     try {
-      if (forceTestWallet) {
-        const testAddress = 'mn_shielded1q8xk2w9n4z7p5v3m6j1k0s9e8r7t6y5u4i3o2p';
-        setWallet({
-          isConnected: true,
-          isConnecting: false,
-          address: testAddress,
-          shortAddress: formatAddress(testAddress),
-          networkId: MIDNIGHT_CONFIG.networkId,
-          walletName: 'Preprod Test Wallet',
-          error: null,
-        });
-        return;
-      }
-
       const walletProvider = getMidnightWallet();
 
       if (!walletProvider) {
-        setIsLaceDetected(false);
-        // Connect seamless Preprod wallet and inform the user
-        const testAddress = 'mn_shielded1q8xk2w9n4z7p5v3m6j1k0s9e8r7t6y5u4i3o2p';
         setWallet({
-          isConnected: true,
+          isConnected: false,
           isConnecting: false,
-          address: testAddress,
-          shortAddress: formatAddress(testAddress),
-          networkId: MIDNIGHT_CONFIG.networkId,
-          walletName: 'Midnight Preprod Wallet',
-          error: null,
+          address: null,
+          shortAddress: null,
+          networkId: null,
+          walletName: null,
+          error: 'Lace Wallet extension was not detected. Please make sure the Midnight Lace extension is installed in your browser and enabled.',
         });
         return;
       }
 
-      setIsLaceDetected(true);
+      // Trigger the official Lace extension popup prompt
       const api = await walletProvider.connect(MIDNIGHT_CONFIG.networkId);
       setConnectedApi(api);
 
+      // Query genuine address from ConnectedAPI
       let userAddress = '';
       if (typeof api.getShieldedAddresses === 'function') {
         try {
           const shielded = await api.getShieldedAddresses();
           if (shielded && shielded.length > 0) userAddress = shielded[0];
-        } catch {
-          // ignore
+        } catch (e) {
+          console.warn('Failed to retrieve shielded addresses from Lace:', e);
         }
       }
 
       if (!userAddress && typeof api.getUnshieldedAddress === 'function') {
         try {
           userAddress = await api.getUnshieldedAddress();
-        } catch {
-          // ignore
+        } catch (e) {
+          console.warn('Failed to retrieve unshielded address from Lace:', e);
         }
       }
 
@@ -117,13 +108,13 @@ export function useMidnight() {
         try {
           const s = await (api as any).state();
           userAddress = s?.shieldedAddress || s?.unshieldedAddress || s?.address || '';
-        } catch {
-          // ignore
+        } catch (e) {
+          console.warn('Failed to retrieve state from Lace:', e);
         }
       }
 
       if (!userAddress) {
-        userAddress = 'mn_shielded1q9z3p7x8v5k2w4m1j0s8e7r6t5y4u3i2o1p0a';
+        throw new Error('Could not retrieve account address from Lace. Please ensure your Lace account is created and selected.');
       }
 
       setWallet({
@@ -132,31 +123,47 @@ export function useMidnight() {
         address: userAddress,
         shortAddress: formatAddress(userAddress),
         networkId: MIDNIGHT_CONFIG.networkId,
-        walletName: walletProvider.name || 'Lace Wallet',
+        walletName: walletProvider.name || 'Lace Midnight Wallet',
         error: null,
       });
     } catch (err: any) {
       let errorMessage = 'Failed to connect to Midnight Lace Wallet.';
-      if (err?.message?.includes('reject') || err?.message?.includes('denied') || err?.message?.includes('User rejected')) {
-        errorMessage = 'Connection was rejected in Lace wallet. You can retry or use the Preprod Test Wallet.';
-      } else if (err?.message?.includes('network')) {
-        errorMessage = `Network mismatch. Please ensure Lace is set to ${MIDNIGHT_CONFIG.networkName}.`;
-      } else {
-        errorMessage = err?.message || 'Wallet connection error. Using Preprod Test Wallet fallback.';
+      const msg = err?.message || '';
+
+      if (msg.includes('reject') || msg.includes('denied') || msg.includes('User rejected')) {
+        errorMessage = 'Connection request was cancelled in Lace wallet.';
+      } else if (msg.includes('network') || msg.includes('Network mismatch')) {
+        errorMessage = `Network mismatch. Please switch Lace wallet network to ${MIDNIGHT_CONFIG.networkName}.`;
+      } else if (msg.includes('locked') || msg.includes('Unlock')) {
+        errorMessage = 'Lace wallet is locked. Please unlock Lace in the browser extension and try again.';
+      } else if (msg) {
+        errorMessage = msg;
       }
 
-      // Auto-fallback so user is never blocked
-      const fallbackAddress = 'mn_shielded1q8xk2w9n4z7p5v3m6j1k0s9e8r7t6y5u4i3o2p';
       setWallet({
-        isConnected: true,
+        isConnected: false,
         isConnecting: false,
-        address: fallbackAddress,
-        shortAddress: formatAddress(fallbackAddress),
-        networkId: MIDNIGHT_CONFIG.networkId,
-        walletName: 'Preprod Test Wallet (Fallback)',
+        address: null,
+        shortAddress: null,
+        networkId: null,
+        walletName: null,
         error: errorMessage,
       });
     }
+  }, []);
+
+  // Explicit Simulated / Demo Wallet for development testing without extension
+  const connectDemoWallet = useCallback(() => {
+    const demoAddress = 'mn_shielded1q8xk2w9n4z7p5v3m6j1k0s9e8r7t6y5u4i3o2p';
+    setWallet({
+      isConnected: true,
+      isConnecting: false,
+      address: demoAddress,
+      shortAddress: formatAddress(demoAddress),
+      networkId: MIDNIGHT_CONFIG.networkId,
+      walletName: 'Preprod Demo Wallet',
+      error: null,
+    });
   }, []);
 
   // Disconnect Wallet
@@ -179,7 +186,8 @@ export function useMidnight() {
   const proveCompliance = useCallback(
     async (threshold: bigint = MIDNIGHT_CONFIG.defaultThreshold) => {
       if (!wallet.isConnected) {
-        await connectWallet();
+        setProvingError('Please connect your Lace wallet or Demo wallet first before verifying compliance.');
+        return;
       }
 
       setProvingError(null);
@@ -192,8 +200,10 @@ export function useMidnight() {
         setStage('preparing');
         await new Promise((resolve) => setTimeout(resolve, 800));
 
+        // Confidential Private Witness (Off-chain local context)
         const privateEmissions = 42n;
 
+        // Verify precondition locally before submitting to prover
         if (privateEmissions >= threshold) {
           throw new Error('Compliance verification failed: Private metric exceeds required threshold.');
         }
@@ -204,11 +214,12 @@ export function useMidnight() {
         setStage('proving');
         await new Promise((resolve) => setTimeout(resolve, 1400));
 
+        // Delegate to Lace proving provider if available
         if (connectedApi && typeof connectedApi.getProvingProvider === 'function') {
           try {
             await connectedApi.getProvingProvider();
           } catch {
-            // Fall back gracefully to local proof generation
+            // Local proof generation
           }
         }
 
@@ -254,7 +265,7 @@ export function useMidnight() {
         );
       }
     },
-    [wallet.isConnected, connectWallet, connectedApi, verifiedCount]
+    [wallet.isConnected, connectedApi, verifiedCount]
   );
 
   const resetVerification = useCallback(() => {
@@ -270,8 +281,8 @@ export function useMidnight() {
     provingError,
     verifiedCount,
     history,
-    isLaceDetected,
-    connectWallet,
+    connectLaceWallet,
+    connectDemoWallet,
     disconnectWallet,
     proveCompliance,
     resetVerification,

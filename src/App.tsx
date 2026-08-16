@@ -15,7 +15,8 @@ export function App() {
     provingError,
     verifiedCount,
     history,
-    connectWallet,
+    connectLaceWallet,
+    connectDemoWallet,
     disconnectWallet,
     proveCompliance,
     resetVerification,
@@ -27,7 +28,7 @@ export function App() {
       {/* Top Navigation */}
       <Navbar
         wallet={wallet}
-        onConnect={connectWallet}
+        onConnect={connectLaceWallet}
         onDisconnect={disconnectWallet}
       />
 
@@ -93,7 +94,8 @@ export function App() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <WalletConnect
               wallet={wallet}
-              onConnect={connectWallet}
+              onConnectLace={connectLaceWallet}
+              onConnectDemo={connectDemoWallet}
               onDisconnect={disconnectWallet}
             />
 

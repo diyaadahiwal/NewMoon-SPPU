@@ -5,7 +5,7 @@ import { MIDNIGHT_CONFIG } from '../config/midnight';
 
 interface NavbarProps {
   wallet: WalletState;
-  onConnect: (forceTest?: boolean) => void;
+  onConnect: () => void;
   onDisconnect: () => void;
 }
 
@@ -101,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({ wallet, onConnect, onDisconnect 
             </div>
           ) : (
             <button
-              onClick={() => onConnect(false)}
+              onClick={onConnect}
               disabled={wallet.isConnecting}
               className="btn-primary"
               style={{ padding: '10px 20px', fontSize: '0.9rem' }}
@@ -114,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({ wallet, onConnect, onDisconnect 
               ) : (
                 <>
                   <Globe size={18} />
-                  <span>Connect Wallet</span>
+                  <span>Connect Lace Wallet</span>
                 </>
               )}
             </button>
