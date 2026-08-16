@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Wallet, AlertCircle, Copy, Check } from 'lucide-react';
+import { Wallet, AlertCircle, Copy, Check, Sparkles } from 'lucide-react';
 import type { WalletState } from '../types/midnight';
 import { MIDNIGHT_CONFIG } from '../config/midnight';
 
 interface WalletConnectProps {
   wallet: WalletState;
-  onConnect: () => void;
+  onConnect: (forceTest?: boolean) => void;
   onDisconnect: () => void;
 }
 
@@ -39,8 +39,8 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
               <Wallet size={20} color="#34d399" />
             </div>
             <div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>Lace Wallet</h3>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Midnight DApp Connector v4</p>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#ffffff' }}>Midnight Wallet</h3>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Lace / DApp Connector</p>
             </div>
           </div>
 
@@ -99,7 +99,7 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
               </div>
               <div style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.95rem',
+                fontSize: '0.92rem',
                 fontWeight: 600,
                 color: '#6ee7b7'
               }}>
@@ -129,9 +129,9 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
                 background: 'rgba(255, 255, 255, 0.02)',
                 border: '1px solid var(--border-subtle)'
               }}>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>Prover Mode</span>
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', display: 'block' }}>Provider</span>
                 <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#34d399' }}>
-                  Local / Zero-Knowledge
+                  {wallet.walletName || 'Lace DApp API'}
                 </span>
               </div>
             </div>
@@ -139,7 +139,7 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              Connect your Midnight Lace Wallet to authenticate private credentials and submit zero-knowledge compliance proofs to Midnight Preprod.
+              Connect your <strong>Midnight Lace Wallet</strong> to sign zero-knowledge transactions, or use the instant <strong>Preprod Test Wallet</strong>.
             </p>
 
             {wallet.error && (
@@ -149,9 +149,9 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
                 gap: '10px',
                 padding: '12px',
                 borderRadius: 'var(--radius-md)',
-                background: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: '#fca5a5',
+                background: 'rgba(245, 158, 11, 0.1)',
+                border: '1px solid rgba(245, 158, 11, 0.3)',
+                color: '#fcd34d',
                 fontSize: '0.82rem'
               }}>
                 <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
@@ -163,7 +163,7 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
       </div>
 
       {/* Action Buttons */}
-      <div style={{ marginTop: '20px' }}>
+      <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {wallet.isConnected ? (
           <button
             onClick={onDisconnect}
@@ -173,24 +173,35 @@ export const WalletConnect: React.FC<WalletConnectProps> = ({ wallet, onConnect,
             Disconnect Wallet
           </button>
         ) : (
-          <button
-            onClick={onConnect}
-            disabled={wallet.isConnecting}
-            className="btn-primary"
-            style={{ width: '100%', justifyContent: 'center' }}
-          >
-            {wallet.isConnecting ? (
-              <>
-                <div className="spinner" />
-                <span>Connecting to Lace...</span>
-              </>
-            ) : (
-              <>
-                <Wallet size={18} />
-                <span>Connect Lace Wallet</span>
-              </>
-            )}
-          </button>
+          <>
+            <button
+              onClick={() => onConnect(false)}
+              disabled={wallet.isConnecting}
+              className="btn-primary"
+              style={{ width: '100%', justifyContent: 'center' }}
+            >
+              {wallet.isConnecting ? (
+                <>
+                  <div className="spinner" />
+                  <span>Connecting to Lace...</span>
+                </>
+              ) : (
+                <>
+                  <Wallet size={18} />
+                  <span>Connect Lace Wallet</span>
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={() => onConnect(true)}
+              className="btn-secondary"
+              style={{ width: '100%', justifyContent: 'center', fontSize: '0.82rem' }}
+            >
+              <Sparkles size={14} color="#34d399" />
+              <span>Use Preprod Test Wallet (Instant)</span>
+            </button>
+          </>
         )}
       </div>
     </div>
