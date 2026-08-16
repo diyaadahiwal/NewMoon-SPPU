@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --loader ts-node/esm tests/carbonproof.test.ts || tsx tests/carbonproof.test.ts"
+    "test": "tsx tests/carbonproof.test.ts"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

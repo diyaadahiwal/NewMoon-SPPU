@@ -44,7 +44,7 @@ export const PrivacyCard: React.FC = () => {
             </span>
           </div>
           <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            <li>Exact emissions tonnage (e.g. 42 tCO₂e)</li>
+            <li>Exact emissions tonnage (e.g. confidential tCO₂e)</li>
             <li>Operational energy & facility metrics</li>
             <li>Internal ESG auditing worksheets</li>
           </ul>
