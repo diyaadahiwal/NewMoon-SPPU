@@ -1,0 +1,50 @@
+// ============================================================================
+// CarbonProof — Private ESG Compliance Verification
+// Midnight Builder Challenge (Level 1 / Level 2)
+// ============================================================================
+//
+// PRIVACY MODEL SPECIFICATION:
+// ----------------------------------------------------------------------------
+// PUBLIC ON-CHAIN STATE (Ledger):
+// - verifiedCount: Total number of successful compliance checks performed.
+// - lastComplianceStatus: Boolean indicator of the latest verification result.
+// - lastComplianceThreshold: The public regulation threshold checked against.
+//
+// PRIVATE WITNESS INPUT (Off-chain Local Prover):
+// - getPrivateMetric(): Returns the organization's exact environmental metric
+//   (e.g., carbon emissions = 42 tCO2e).
+//   This value is evaluated locally in zero-knowledge and is NEVER disclosed
+//   or stored on-chain.
+//
+// DISCLOSE() RATIONALE:
+// - disclose() is used exclusively on the boolean evaluation result and public
+//   threshold to update public ledger state. The private operational metric
+//   remains completely confidential within the ZK circuit.
+// ============================================================================
+
+export ledger verifiedCount: Uint<64>;
+export ledger lastComplianceStatus: Boolean;
+export ledger lastComplianceThreshold: Uint<64>;
+
+witness getPrivateMetric(): Uint<64>;
+
+export circuit verifyCompliance(threshold: Uint<64>): Boolean {
+    // Retrieve the confidential environmental metric from private witness
+    const privateEmissions = getPrivateMetric();
+
+    // Verify that the private emissions satisfy the compliance threshold
+    // (e.g. 42 tCO2e < 50 tCO2e)
+    const isCompliant = privateEmissions < threshold;
+
+    // Enforce compliance requirement
+    assert(isCompliant, "Private environmental metric exceeds compliance threshold");
+
+    // Increment public verification counter safely with bounded cast
+    verifiedCount = (verifiedCount + 1) as Uint<64>;
+
+    // Record safe public verification metadata
+    lastComplianceStatus = disclose(isCompliant);
+    lastComplianceThreshold = disclose(threshold);
+
+    return disclose(isCompliant);
+}

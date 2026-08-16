@@ -1,0 +1,8 @@
+{
+  "version": 3,
+  "file": "index.js",
+  "sourceRoot": "../../../",
+  "sources": ["contracts/carbon_proof.compact"],
+  "names": [],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;EAwBA;;;;;;;;;;;;;MAMA,AAAA,gBAmBC;;;;;cAnB+B,WAAmB;;;;;;;;;;;;;;;;;;yCAAnB,WAAmB;;;;;;;;;kDAAnB,WAAmB;;;OAmBlD;;;;;;GACA;EA1BD;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;IAAA;;;;;;;;;yEAAsC;IACtC;;;;;;;;;yEAA4C;IAC5C;;;;;;;;;yEAAgD;;;;;;;GAwB/C;EAtBD,AAAA,mBAAqC;;0DAArC,gBAAqC;;;;;;;;;;;;;;GAAA;EAErC,AAAA,mBAmBC,4BAnB+B,WAAmB;UAEzC,kBAAqC;;UAIrC,aAA0C,GAA5B,kBAAgB,GAAG,WAAS;4BAGzC,aAAW;;UAGlB,KAAa;;;;;6CAAI;;;;;;;;;;;kHAAa;;;IAA9B;;;;;;;2HAAA,KAAa;;yEAAA;IAGb;;;;;;;2HAAgC,aAAW;;yEAAvB;IACpB;;;;;;;2HAAmC,WAAS;;yEAArB;WAEP,aAAW;GAC9B;;;;;;;;;;;;;;;;IAzBD;qCAAA;;;;;;;;;;;0GAAsC;KAAA;IACtC;qCAAA;;;;;;;;;;;0GAA4C;KAAA;IAC5C;qCAAA;;;;;;;;;;;0GAAgD;KAAA;;;;;;;;;;;;"
+}

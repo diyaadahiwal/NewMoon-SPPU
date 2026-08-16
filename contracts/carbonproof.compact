@@ -1,0 +1,20 @@
+// ============================================================================
+// CarbonProof — Private ESG Compliance Verification
+// Midnight Builder Challenge (Level 1 / Level 2)
+// ============================================================================
+
+export ledger verifiedCount: Uint<64>;
+export ledger lastComplianceStatus: Boolean;
+export ledger lastComplianceThreshold: Uint<64>;
+
+witness getPrivateMetric(): Uint<64>;
+
+export circuit verifyCompliance(threshold: Uint<64>): Boolean {
+    const privateEmissions = getPrivateMetric();
+    const isCompliant = privateEmissions < threshold;
+    assert(isCompliant, "Private environmental metric exceeds compliance threshold");
+    verifiedCount = (verifiedCount + 1) as Uint<64>;
+    lastComplianceStatus = disclose(isCompliant);
+    lastComplianceThreshold = disclose(threshold);
+    return disclose(isCompliant);
+}
