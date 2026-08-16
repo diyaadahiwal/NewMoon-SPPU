@@ -103,7 +103,7 @@ export const ComplianceHistory: React.FC<ComplianceHistoryProps> = ({ history })
                   </span>
                 </div>
                 <div style={{ fontSize: '0.75rem', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-                  Tx: {item.transactionId.slice(0, 18)}... • Block #{item.blockHeight}
+                  Tx: {String(item.transactionId || '').slice(0, 18)}... • Block #{item.blockHeight}
                 </div>
               </div>
             </div>

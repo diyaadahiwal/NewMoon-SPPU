@@ -261,13 +261,13 @@ export const CircuitCall: React.FC<CircuitCallProps> = ({
             <div>
               <span style={{ color: 'var(--text-muted)', display: 'block' }}>Transaction ID</span>
               <span style={{ fontFamily: 'var(--font-mono)', color: '#6ee7b7', wordBreak: 'break-all' }}>
-                {receipt.transactionId.slice(0, 18)}...
+                {String(receipt.transactionId || '').slice(0, 18)}...
               </span>
             </div>
             <div>
               <span style={{ color: 'var(--text-muted)', display: 'block' }}>Contract Address</span>
               <span style={{ fontFamily: 'var(--font-mono)', color: '#94a3b8' }}>
-                {receipt.contractAddress.slice(0, 16)}...
+                {String(receipt.contractAddress || '').slice(0, 16)}...
               </span>
             </div>
             <div>
